@@ -7,7 +7,6 @@ import CGF
 import GenericComponents
 import Math
 import ResMgr
-from constants import AUTH_REALM
 
 from .catalog import isWaffentragerArena
 
@@ -15,10 +14,8 @@ log = logging.getLogger('WOTSTAT_MAP_VIEWER')
 
 # The battle entity supplies the radius over the network. The viewer has only
 # ArenaType points, so use radii measured in EU and MT Onslaught replays.
-ONSLAUGHT_RADII = {
-  'EU': {1: 20.0, 2: 10.0},
-  'RU': {1: 20.0, 2: 10.0, 3: 15.0, 4: 20.0},
-}
+ONSLAUGHT_WG_RADII = {1: 20.0, 2: 10.0}
+ONSLAUGHT_MT_RADII = {1: 20.0, 2: 10.0, 3: 15.0, 4: 20.0}
 # Other types have no matching local replay yet.
 ONSLAUGHT_FALLBACK_RADIUS = 20.0
 WT_GENERATOR = 'content/WtPrefabs/GeneratorModel.prefab'
@@ -41,6 +38,7 @@ class PoiVisuals(object):
   def __init__(self, spaceID, arena):
     self.spaceID = spaceID
     self.arena = arena
+    self._usePrefabQueue = hasattr(CGF, 'loadAndCreatePrefab')
     self._objects = []
     self._stopped = False
 
@@ -55,8 +53,8 @@ class PoiVisuals(object):
     for point in points:
       try:
         if onslaught:
-          radius = ONSLAUGHT_RADII.get(AUTH_REALM, {}).get(
-            point['type'], ONSLAUGHT_FALLBACK_RADIUS)
+          radii = ONSLAUGHT_WG_RADII if self._usePrefabQueue else ONSLAUGHT_MT_RADII
+          radius = radii.get(point['type'], ONSLAUGHT_FALLBACK_RADIUS)
           prefab = _onslaughtPrefab(radius)
         else:
           radius = None
@@ -72,22 +70,21 @@ class PoiVisuals(object):
   def _groundPosition(self, point):
     start = Math.Vector3(point.x, 1000.0, point.y)
     end = Math.Vector3(point.x, -1000.0, point.y)
-    collide = (BigWorld.wg_collideSegment if AUTH_REALM == 'EU'
-          else BigWorld.collideSegment)
+    collide = getattr(BigWorld, 'wg_collideSegment', None) or BigWorld.collideSegment
     hit = collide(self.spaceID, start, end, 128)
     return Math.Vector3(hit.closestPoint) if hit is not None else Math.Vector3(point.x, 0.0, point.y)
 
   def _load(self, prefab, position, radius):
-    if AUTH_REALM == 'EU':
+    if self._usePrefabQueue:
       CGF.loadAndCreatePrefab(prefab, self.spaceID, position,
-                lambda objects, queue: self._loadedEU(objects, queue, radius))
+                lambda objects, queue: self._loadedWG(objects, queue, radius))
     else:
       transform = Math.Matrix()
       transform.setTranslate(position)
       CGF.loadGameObject(prefab, self.spaceID, transform,
                 lambda gameObject: self._loadedMT(gameObject, radius))
 
-  def _loadedEU(self, objects, queue, radius):
+  def _loadedWG(self, objects, queue, radius):
     if not objects:
       return
     root = objects[0]
@@ -121,7 +118,7 @@ class PoiVisuals(object):
     self._stopped = True
     for gameObject in self._objects:
       try:
-        if AUTH_REALM == 'EU':
+        if self._usePrefabQueue:
           gameObject.destroy()
         else:
           CGF.removeGameObject(gameObject)

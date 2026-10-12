@@ -108,7 +108,6 @@ class HangarArena(object):
 def loadCatalog(includeHangars=True):
   import ArenaType
   import ResMgr
-  from constants import AUTH_REALM
 
   records = []
   for arenaID, arena in ArenaType.g_cache.iteritems():
@@ -116,9 +115,7 @@ def loadCatalog(includeHangars=True):
 
     label = modeLabel(arena)
     records.append(dict(key=arenaID, geometry=arena.geometryName,
-              dynamicEvents=(AUTH_REALM == 'EU' and
-                      not arena.geometryName.endswith(('_sm24', '_sm25')) and
-                      bool(getattr(arena, 'minimapLayers', None))),
+              dynamicEvents=bool(getattr(arena, 'minimapLayers', None)),
               name=displayName(arena.name, arena.geometryName),
               mode=arena.gameplayName, modeLabel=label, size=arena.maxPlayersInTeam,
               time=arena.roundLength / 60, description='',

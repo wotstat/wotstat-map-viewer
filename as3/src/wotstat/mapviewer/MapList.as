@@ -1,11 +1,14 @@
 package wotstat.mapviewer {
   import flash.text.TextField;
   import flash.text.TextFormat;
+  import flash.utils.Dictionary;
   import net.wg.gui.components.controls.DropDownListItemRendererSound;
   import scaleform.clik.controls.ScrollingList;
+  import scaleform.clik.utils.ConstrainedElement;
 
   public class MapList extends ScrollingList {
     public var eventsLabel:String = '';
+    private var textRightMargins:Dictionary = new Dictionary(true);
 
     override protected function initialize():void {
       // CoreList needs authored bounds to rescale its renderer container.
@@ -20,7 +23,10 @@ package wotstat.mapviewer {
       for (var i:int = 0; i < _renderers.length; ++i) {
         var renderer:DropDownListItemRendererSound = _renderers[i] as DropDownListItemRendererSound;
         if (!renderer) continue;
+        var bounds:ConstrainedElement = renderer.constraints.getElement('textField');
+        if (textRightMargins[renderer] === undefined) textRightMargins[renderer] = bounds.right;
         // Restore the native text width when a renderer is reused after scrolling.
+        bounds.right = textRightMargins[renderer];
         renderer.invalidateSize();
         renderer.validateNow();
         var badge:TextField = renderer.getChildByName('wotstatEventsBadge') as TextField;
@@ -45,7 +51,11 @@ package wotstat.mapviewer {
         badge.scaleY = 1 / renderer.scaleY;
         badge.x = renderer.textField.x + renderer.textField.width - badge.width - 6;
         badge.y = 3 / renderer.scaleY;
-        renderer.textField.width = badge.x - renderer.textField.x - 4;
+        // Native constraints counter-scale text and reapply its width on hover.
+        // Reserve the badge in those same logical coordinates for every state.
+        bounds.right += (badge.width + 10) * renderer.scaleX;
+        renderer.invalidateSize();
+        renderer.validateNow();
       }
     }
   }

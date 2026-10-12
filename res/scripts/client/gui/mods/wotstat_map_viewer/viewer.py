@@ -6,7 +6,6 @@ import GUI
 import Math
 import Keys
 import ArenaType
-from constants import AUTH_REALM
 from helpers import dependency
 from skeletons.gui.shared.utils import IHangarSpace
 from CurrentVehicle import g_currentVehicle
@@ -81,7 +80,7 @@ class LocalSession(object):
     self.isHangar = isHangarKey(arenaID)
     if self._fromLogin and self.isHangar:
       return
-    self._nativeHangar = self.isHangar and AUTH_REALM == 'EU'
+    self._nativeHangar = self.isHangar
     self.arenaID = None if self.isHangar else int(arenaID)
     self.arena = HangarArena(arenaID.split(':', 1)[1]) if self.isHangar else ArenaType.g_cache[self.arenaID]
     lobby = login if self._fromLogin else ui.findView('lobby')
@@ -163,7 +162,7 @@ class LocalSession(object):
       path = 'spaces/' + self.arena.geometryName
       if hangar.spacePath != path:
         self._ensureNativeHangarConfig(path)
-        # The EU hangar has its own camera, entities and CGF scripts.
+        # Hangars have their own camera, entities and CGF scripts.
         # Mapping its geometry into a regular space crashes those scripts.
         premium = hangar.isPremium
         overrides = ClientHangarSpace._EVENT_HANGAR_PATHS

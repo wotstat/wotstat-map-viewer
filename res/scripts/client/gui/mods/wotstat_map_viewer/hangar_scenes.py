@@ -21,13 +21,16 @@ class HangarScenes(object):
     self._registered = False
 
   def start(self):
+    if self.geometryName != 'hangar_v4': return
+
     import Hangar
     import ResMgr
-    from gui.subhangar.subhangar_observer import selectItemByTankSize
 
     # The current EU configuration defines these groups for the standard
     # hangar. Other hangars may have no matching prefab groups.
-    if self.geometryName != 'hangar_v4' or not hasattr(Hangar, 'activateGroup'): return
+    if not hasattr(Hangar, 'activateGroup'): return
+
+    from gui.subhangar.subhangar_observer import selectItemByTankSize
 
     settings = ResMgr.openSection('spaces/subhangars.xml')
     if settings is None: return
@@ -94,19 +97,19 @@ class HangarScenes(object):
       self._active.append(group)
 
   def _clear(self):
+    if not self._active and not self._environment: return
+
     import Hangar
     from helpers import dependency
     from skeletons.gui.shared.utils import IHangarSpace
 
-    changed = bool(self._active) or self._environment
     while self._active:
       group = self._active[-1]
       Hangar.deactivateGroup(self.spaceID, group)
       self._active.pop()
 
-    if changed:
-      dependency.instance(IHangarSpace).space.getSpace().resetEnvironment()
-      self._environment = False
+    dependency.instance(IHangarSpace).space.getSpace().resetEnvironment()
+    self._environment = False
 
   def stop(self):
     if self._registered:

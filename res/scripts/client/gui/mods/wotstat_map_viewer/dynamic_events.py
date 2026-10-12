@@ -38,15 +38,15 @@ class DynamicEvents(object):
     self._registered = False
 
   def start(self):
-    # This feature is scoped to WoT EU. Do not import its native component
-    # types into the MT client, even when a map has similarly named objects.
-    from constants import AUTH_REALM
-    if AUTH_REALM != 'EU' or self.arena.geometryName.endswith(('_sm24', '_sm25')): return
-
     import BigWorld
     import CGF
-    from GenericComponents import Sequence
-    from UIComponents import MinimapChangerComponent
+    import GenericComponents
+
+    Sequence = getattr(GenericComponents, 'Sequence', None)
+    if Sequence is None or not hasattr(Sequence, 'requestTime') or not hasattr(CGF, 'CommandQueue'): return
+
+    import UIComponents
+    MinimapChangerComponent = getattr(UIComponents, 'MinimapChangerComponent', None)
 
     self._sequenceType = Sequence
     self._changerType = MinimapChangerComponent
@@ -81,7 +81,7 @@ class DynamicEvents(object):
     # Component names need not match the scenario ID (Prokhorovka uses
     # planeCrash vs planesCrash). The native layerId is the actual link.
     for go in objects:
-      changer = go.findRead(MinimapChangerComponent)
+      changer = go.findRead(MinimapChangerComponent) if MinimapChangerComponent is not None else None
       if changer is not None and changer.layerId in layers:
         self.changers.append(go)
 
