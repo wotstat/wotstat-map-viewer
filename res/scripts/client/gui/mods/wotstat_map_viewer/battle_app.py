@@ -49,5 +49,5 @@ class LocalBattleApp(BattleEntry):
     AppEntry.afterCreate(self)
 
   def _getRequiredLibraries(self):
-    return super(LocalBattleApp, self)._getRequiredLibraries() + [
+    return list(super(LocalBattleApp, self)._getRequiredLibraries()) + [
       'minimap.swf', 'minimapEntriesLibrary.swf']

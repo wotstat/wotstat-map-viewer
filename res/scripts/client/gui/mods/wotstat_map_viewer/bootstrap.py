@@ -7,12 +7,13 @@ from helpers import dependency
 from skeletons.gui.app_loader import IAppLoader
 from skeletons.gui.shared.utils import IHangarSpace
 from frameworks.wulf import WindowLayer
-from gui.Scaleform.framework import g_entitiesFactories, ScopeTemplates, ViewSettings, ComponentSettings
+from gui.Scaleform.framework import ScopeTemplates, ViewSettings, ComponentSettings
 from gui.Scaleform.framework.managers.loaders import SFViewLoadParams
 from gui.Scaleform.framework.entities.View import View, ViewKey
 from gui.Scaleform.framework.entities.abstract.AbstractWindowView import AbstractWindowView
 from .catalog import loadCatalog, modeLabel
 from .localization import text, texts
+from .utils import getEntitiesFactories
 
 log = logging.getLogger('WOTSTAT_MAP_VIEWER')
 SELECTOR = 'wotstatMapViewerSelector'
@@ -227,7 +228,7 @@ def install():
       MENU, LocalMenu, 'ingameMenu.swf',
       WindowLayer.TOP_WINDOW, None, ScopeTemplates.DEFAULT_SCOPE,
       isModal=True, canClose=False, canDrag=False)):
-    g_entitiesFactories.addSettings(settings)
+    getEntitiesFactories().addSettings(settings)
 
   _keyOriginal, _mouseOriginal = game.handleKeyEvent, game.handleMouseEvent
   game.handleKeyEvent, game.handleMouseEvent = _handleKey, _handleMouse

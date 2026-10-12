@@ -679,9 +679,11 @@ class LocalMinimap(MinimapMeta):
     if factory is None:
       factory = GUI.WGMinimapFlashAS3
       inputMode = 'wg_inputKeyMode'
-      self.as_disableHintPanelS()
-    else:
+
+    try:
       self.as_disableHintPanelS(True)
+    except TypeError:
+      self.as_disableHintPanelS()
 
     self.native = factory(self.app.movie, path)
     setattr(self.native, inputMode, 2)
