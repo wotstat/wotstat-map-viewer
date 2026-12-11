@@ -40,8 +40,21 @@ class FlightController(object):
     self.verticalVelocity = (0, 0, 0)
     self.zoomLevel = 1.0
     self.baseFov = math.radians(70.0)
+    self.refreshSensitivity()
     self.camera.fixed = True
     self.apply()
+
+  def refreshSensitivity(self):
+    import ResMgr
+    from account_helpers.settings_core.settings_constants import CONTROLS
+    from AvatarInputHandler.cameras import readFloat
+    from helpers import dependency
+    from skeletons.account_helpers.settings_core import ISettingsCore
+
+    cameraConfig = ResMgr.openSection('gui/avatar_input_handler.xml/arcadeMode/camera/')
+    arcadeBase = readFloat(cameraConfig, 'sensitivity', 0.0, 10.0, 0.002)
+    arcadeSetting = dependency.instance(ISettingsCore).getSetting(CONTROLS.MOUSE_ARCADE_SENS)
+    self.baseSensitivity = arcadeBase * (1.0 if arcadeSetting is None else arcadeSetting)
 
   def key(self, event):
     import Keys
@@ -58,7 +71,7 @@ class FlightController(object):
 
   def mouse(self, event):
     import Keys
-    sensitivity = 0.002 / self.zoomLevel
+    sensitivity = self.baseSensitivity / self.zoomLevel
     self.yaw = (self.yaw + event.dx * sensitivity) % (2 * math.pi)
     self.pitch = max(-math.pi / 2, min(math.pi / 2, self.pitch + event.dy * sensitivity))
     if event.dz:

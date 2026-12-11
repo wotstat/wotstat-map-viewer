@@ -514,6 +514,8 @@ class LocalSession(object):
   def resume(self):
     if not self.active:
       return
+    if self.flight:
+      self.flight.refreshSensitivity()
     self.paused = False
     self._syncInputMode()
 
