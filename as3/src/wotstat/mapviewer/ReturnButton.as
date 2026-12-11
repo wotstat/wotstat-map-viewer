@@ -97,8 +97,6 @@ package wotstat.mapviewer {
     }
 
     override protected function onDispose():void {
-      arrow.filters = [];
-      textField.filters = [];
       arrow = highlight = null;
       destination = null;
       super.onDispose();

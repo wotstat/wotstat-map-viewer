@@ -221,10 +221,8 @@ package wotstat.mapviewer {
         backButton.dispose();
         backButton = null;
       }
-      if (minimap) {
-        removeChild(minimap);
-        minimap=null;
-      }
+      // DAAPI disposes and detaches the registered minimap.
+      minimap = null;
       minimapReady=null;
       returnToHangar = settingChanged = inputLost = null;
       loadingFailed = null;

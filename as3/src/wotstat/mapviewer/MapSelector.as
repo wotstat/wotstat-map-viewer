@@ -25,6 +25,7 @@ package wotstat.mapviewer {
     private var rows:Array = [];
     private var mapLabel:TextField;
     private var generatorPreview:Sprite;
+    private var previewLoader:UILoaderAlt;
     private static const CONTENT_W:int = 640;
     private static const CONTENT_H:int = 442;
     private static const PREVIEW_SIZE:int = 340;
@@ -77,7 +78,8 @@ package wotstat.mapviewer {
       addChild(minimap);
       // The stock presentation removes its own listener after the first
       // image. Refit every subsequent texture to the same grid and frame.
-      minimap.map.addEventListener(UILoaderEvent.COMPLETE, onPreviewLoaded);
+      previewLoader = minimap.map;
+      previewLoader.addEventListener(UILoaderEvent.COMPLETE, onPreviewLoaded);
       generatorPreview = new Sprite();
       generatorPreview.x = minimap.x;
       generatorPreview.y = minimap.y;
@@ -192,7 +194,11 @@ package wotstat.mapviewer {
     }
 
     override protected function onBeforeDispose():void {
-      minimap.map.removeEventListener(UILoaderEvent.COMPLETE, onPreviewLoaded);
+      // DAAPI may already have disposed the minimap and cleared its map field.
+      if (previewLoader) {
+        previewLoader.removeEventListener(UILoaderEvent.COMPLETE, onPreviewLoaded);
+        previewLoader = null;
+      }
       maps.removeEventListener(ListEvent.INDEX_CHANGE, onMapChanged);
       modes.removeEventListener(ListEvent.INDEX_CHANGE, onModeChanged);
       startButton.removeEventListener(ButtonEvent.CLICK, onStart);
