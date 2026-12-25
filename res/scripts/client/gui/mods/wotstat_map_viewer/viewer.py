@@ -561,6 +561,10 @@ class LocalSession(object):
   def handleKey(self, event, original):
     from . import bootstrap as ui
 
+    # Leave Print Screen to the client's built-in screenshot handler.
+    if event.key == Keys.KEY_SYSRQ:
+      return original(event)
+
     if event.key in (Keys.KEY_LCONTROL, Keys.KEY_RCONTROL):
       if event.isRepeatedEvent(): return True
 
